@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Denge Testi</title>
+<meta name="theme-color" content="#0a3a7a">
+<style>
+:root{--g:#0a3a7a;--g2:#1c5fae;--lime:#d6e6ff;--coral:#ff6f59;--bg:#f4f6f4;--ink:#16201d;--mut:#5b6b66;--card:#fff;--line:#dfe5e2}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1715;--ink:#e8efec;--mut:#9fb0aa;--card:#18221f;--line:#2a3733}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{background:var(--g);color:#fff;padding:18px 20px 22px;display:flex;align-items:center;gap:14px}
+header img{flex:none;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+header h1{margin:0;font-size:28px;line-height:1.1}
+header p{margin:6px 0 0;color:var(--lime);font-size:15px}
+main{max-width:640px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+h2{font-size:21px;margin:4px 0 10px}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 18px;min-height:48px;width:100%;background:var(--g);color:#fff;margin:6px 0;cursor:pointer}
+button.alt{background:transparent;color:var(--g);border:2px solid var(--g)}
+@media (prefers-color-scheme:dark){button.alt{color:var(--lime);border-color:var(--lime)}}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.warn{background:#fff1ee;border-color:#ffc9bf;color:#6b1f12}
+@media (prefers-color-scheme:dark){.warn{background:#3a1d17;border-color:#6b3326;color:#ffd9d1}}
+.mut{color:var(--mut);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+ol,ul{padding-left:22px;margin:6px 0}
+.ok{color:#1d7a3a;font-weight:700}.bad{color:#c0392b;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Sakarya Uygulamalı Bilimler Üniversitesi logosu" onerror="this.remove()">
+  <div>
+    <h1>Denge Testi</h1>
+    <p>Telefon sensörleriyle statik denge ölçümü</p>
+  </div>
+</header>
+<main>
+
+<!-- GİRİŞ -->
+<section id="s-giris" class="on">
+  <div class="card warn">
+    <b>Güvenlik:</b> Tandem ve tek ayak duruşlarında düşme riski vardır. Test sırasında yanınızda biri bulunsun ve tutunabileceğiniz bir yüzeye (duvar, masa) yakın durun.
+  </div>
+  <div class="card">
+    <h2>Başlamadan önce</h2>
+    <ol>
+      <li>Uygulama telefonun ivmeölçer ve jiroskopuna erişmek için izin ister.</li>
+      <li>Ölçüm verileri yalnızca bu telefonda işlenir, hiçbir yere gönderilmez.</li>
+      <li>Sesli yönlendirme için telefonun sesini açın, sessiz modu kapatın.</li>
+    </ol>
+    <button id="b-izin">Sensör izni ver ve devam et</button>
+    <p id="izin-msg" class="mut"></p>
+  </div>
+  <button class="alt" id="b-gecmis1">Geçmiş testler</button>
+  <button class="alt" id="b-ayar1">Skor sınırları (ayarlar)</button>
+</section>
+
+<!-- HAZIRLIK -->
+<style>
+.tilt{display:flex;align-items:center;gap:16px}
+.tilt svg{flex:none;width:110px;height:110px}
+.big{font-size:40px;font-weight:700;line-height:1}
+</style>
+<section id="s-hazir">
+  <div class="card">
+    <h2>Telefonu yerleştirin</h2>
+    <ol>
+      <li>Telefonu koşu kemerinin bölmesine <b>dik</b> yerleştirin.</li>
+      <li>Bölmeyi <b>sırtınızın ortasına</b>, pantolon kemeri hizasına (leğen kemiğinin üst kenarı) getirin.</li>
+      <li>Kemeri telefon kaymayacak kadar sıkı bağlayın.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <div class="tilt">
+      <svg viewBox="0 0 110 110" aria-hidden="true">
+        <circle cx="55" cy="55" r="50" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
+        <line x1="55" y1="8" x2="55" y2="102" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>
+        <g id="tilt-g"><rect x="44" y="22" width="22" height="66" rx="5" fill="#0a3a7a"/><rect x="47" y="27" width="16" height="54" rx="2" fill="#d6e6ff"/></g>
+      </svg>
+      <div>
+        <div class="mut">Düşeyden sapma</div>
+        <div class="big" id="tilt-v">–</div>
+        <div id="tilt-s" class="mut">Sensör bekleniyor…</div>
+      </div>
+    </div>
+    <p class="mut" id="fs-v"></p>
+  </div>
+  <div class="card">
+    <h2>Test türü</h2>
+    <button id="b-tam">Tam test (4 koşul × 2 deneme, ≈4 dk)</button>
+    <button class="alt" id="b-tek">Tek deneme (20 s, veri toplama)</button>
+    <p class="mut">Başlattıktan sonra 10 s içinde telefonu kemere yerleştirip duruşa geçin. Ekran kapanmaz; talimatlar sesli verilir.</p>
+  </div>
+</section>
+
+<!-- TEST -->
+<style>
+#s-test{text-align:center}
+#t-kosul{font-size:30px;font-weight:700;line-height:1.15;margin:8px 0}
+#t-goz{font-size:20px;color:var(--mut)}
+#t-sayac{font-size:96px;font-weight:700;line-height:1;margin:24px 0;font-variant-numeric:tabular-nums}
+#t-durum{font-size:18px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:16px 0}
+.bar i{display:block;height:100%;width:0;background:var(--g)}
+</style>
+<section id="s-test">
+  <div class="card">
+    <div class="mut" id="t-sira"></div>
+    <div id="t-kosul"></div>
+    <div id="t-goz"></div>
+    <div id="t-sayac">–</div>
+    <div id="t-durum"></div>
+    <div class="bar"><i id="t-bar"></i></div>
+  </div>
+  <button class="alt" id="b-iptal">Testi iptal et</button>
+</section>
+
+<!-- SONUÇ -->
+<style>
+.score{display:flex;align-items:baseline;gap:8px}
+.score b{font-size:72px;line-height:1;color:var(--g)}
+@media (prefers-color-scheme:dark){.score b{color:var(--lime)}}
+.kos{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:4px 10px;align-items:center;margin-top:10px}
+.kos .b{grid-column:1/-1;height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-bottom:8px}
+.kos .b i{display:block;height:100%;background:var(--g2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+canvas{width:100%;height:180px;display:block}
+</style>
+<section id="s-sonuc">
+  <div class="card">
+    <div class="mut">Denge skoru</div>
+    <div class="score"><b id="r-skor">–</b><span>/ 100</span></div>
+    <p class="mut" id="r-not"></p>
+    <div class="kos" id="r-kos"></div>
+  </div>
+  <div class="card">
+    <h2>Parametreler</h2>
+    <div class="scroll"><table id="r-tab"></table></div>
+    <p class="mut">RMS: ivmenin karekök ortalaması (m/s²). MV: ortalama hız. JERK: ivme değişiminin aniliği. FC: merkezil frekans (Hz). Skor RMS AP, RMS ML, MV ve JERK'ten hesaplanır; FC yalnızca bilgi içindir.</p>
+  </div>
+  <div class="card">
+    <h2>Son denemenin sinyali</h2>
+    <canvas id="r-graf"></canvas>
+    <p class="mut">Filtrelenmiş ivme: <span style="color:#1c5fae">■ AP</span> <span style="color:#ff6f59">■ ML</span></p>
+  </div>
+  <button id="b-csv">Ham veriyi CSV olarak indir</button>
+  <button class="alt" id="b-ozet">Parametreleri CSV olarak indir</button>
+  <button class="alt" id="b-yeni">Yeni test</button>
+</section>
+
+<!-- GEÇMİŞ -->
+<section id="s-gecmis">
+  <div class="card">
+    <h2>Geçmiş testler</h2>
+    <div id="g-list" class="mut">Kayıt yok.</div>
+  </div>
+  <button class="alt" id="b-geri1">Geri</button>
+</section>
+
+<!-- AYARLAR -->
+<style>
+.lim{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.lim input{font:inherit;font-size:16px;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+</style>
+<section id="s-ayar">
+  <div class="card">
+    <h2>Skor sınırları</h2>
+    <p class="mut">Ölçülen değer “iyi” sınırda veya altındaysa parametre skoru 100, “zayıf” sınırda veya üstündeyse 0 olur; aradaki değerler doğrusal olarak hesaplanır. Varsayılan değerler geçicidir; ön ölçümlerden sonra güncellenmelidir.</p>
+    <div class="lim" id="lim"></div>
+    <button id="b-kaydet">Kaydet</button>
+    <button class="alt" id="b-varsay">Varsayılanlara dön</button>
+  </div>
+  <button class="alt" id="b-geri2">Geri</button>
+</section>
+
+</main>
+
+<script>
+{
+/* ======================= ANALİZ (MATLAB koduyla aynı adımlar) ======================= */
+const FC_CUT = 3.5;
+
+// 2. derece Butterworth bölümleri (bilinear dönüşüm, ön bükme ile) -> 4. derece için iki bölüm
+function butterLP4(fc, fs) {
+  const K = Math.tan(Math.PI * fc / fs);
+  return [0.5411961, 1.3065630].map(Q => {
+    const n = 1 + K / Q + K * K;
+    const b0 = K * K / n;
+    return { b0, b1: 2 * b0, b2: b0, a1: 2 * (K * K - 1) / n, a2: (1 - K / Q + K * K) / n };
+  });
+}
+function biquad(x, s) {
+  const y = new Float64Array(x.length);
+  // başlangıç durumu: ilk değer sabitmiş gibi (geçici rejimi azaltır)
+  let z2 = (s.b2 - s.a2) * x[0], z1 = (s.b1 - s.a1) * x[0] + z2;
+  for (let i = 0; i < x.length; i++) {
+    const v = s.b0 * x[i] + z1;
+    z1 = s.b1 * x[i] - s.a1 * v + z2;
+    z2 = s.b2 * x[i] - s.a2 * v;
+    y[i] = v;
+  }
+  return y;
+}
+function filtfilt(x, fs) {
+  const secs = butterLP4(FC_CUT, fs);
+  const n = x.length, p = Math.min(n - 1, Math.round(fs));
+  // tek yansımalı uzatma (MATLAB filtfilt'e benzer)
+  const e = new Float64Array(n + 2 * p);
+  for (let i = 0; i < p; i++) e[i] = 2 * x[0] - x[p - i];
+  for (let i = 0; i < n; i++) e[p + i] = x[i];
+  for (let i = 0; i < p; i++) e[p + n + i] = 2 * x[n - 1] - x[n - 2 - i];
+  let y = e;
+  for (const s of secs) y = biquad(y, s);
+  y.reverse();
+  for (const s of secs) y = biquad(y, s);
+  y.reverse();
+  return y.slice(p, p + n);
+}
+function resample(t, v, fs) {
+  const out = [], t0 = t[0], T = t[t.length - 1] - t0;
+  let j = 0;
+  for (let k = 0; k * (1 / fs) <= T + 1e-9; k++) {
+    const tk = t0 + k / fs;
+    while (j < t.length - 2 && t[j + 1] < tk) j++;
+    const a = (tk - t[j]) / (t[j + 1] - t[j] || 1);
+    out.push(v[j] + Math.max(0, Math.min(1, a)) * (v[j + 1] - v[j]));
+  }
+  return Float64Array.from(out);
+}
+function fftPow(x) {
+  let N = 1; while (N < x.length) N <<= 1;
+  const re = new Float64Array(N), im = new Float64Array(N);
+  re.set(x);
+  for (let i = 1, j = 0; i < N; i++) {
+    let bit = N >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; }
+  }
+  for (let len = 2; len <= N; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < N; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2;
+        const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+      }
+    }
+  }
+  const P = new Float64Array(N / 2 + 1);
+  for (let k = 0; k <= N / 2; k++) P[k] = re[k] * re[k] + im[k] * im[k];
+  return { P, N };
+}
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+
+// rec: {t:[s], ax:[], ay:[], az:[]}  — x: orta–yan (ML), z: ön–arka (AP)
+function analyze(rec) {
+  const t = rec.t, n = t.length;
+  if (n < 20) return null;
+  const fsReal = (n - 1) / (t[n - 1] - t[0]);
+  const fs = Math.round(fsReal);
+  let ml = resample(t, rec.ax, fs), ap = resample(t, rec.az, fs);
+  // ilk ve son 1 s
+  const cut = fs;
+  ml = ml.slice(cut, ml.length - cut); ap = ap.slice(cut, ap.length - cut);
+  // ortalamanın çıkarılması
+  const mML = mean(ml), mAP = mean(ap);
+  ml = ml.map(v => v - mML); ap = ap.map(v => v - mAP);
+  // filtre
+  ml = filtfilt(ml, fs); ap = filtfilt(ap, fs);
+  const N = ap.length, T = (N - 1) / fs;
+  const rmsAP = Math.sqrt(mean(ap.map(v => v * v)));
+  const rmsML = Math.sqrt(mean(ml.map(v => v * v)));
+  let path = 0, jsum = 0;
+  for (let i = 1; i < N; i++) {
+    const dA = ap[i] - ap[i - 1], dM = ml[i] - ml[i - 1];
+    path += Math.hypot(dA, dM);
+    jsum += (dA * fs) ** 2 + (dM * fs) ** 2;
+  }
+  const mv = path / T, jerk = 0.5 * jsum / fs;
+  const { P, N: NF } = fftPow(ap);
+  let s1 = 0, s0 = 0;
+  for (let k = 0; k < P.length; k++) { const f = k * fs / NF; s1 += f * f * P[k]; s0 += P[k]; }
+  const fc = Math.sqrt(s1 / s0);
+  // eğim: ortalama yerçekimi bileşenlerinden
+  const tilt = Math.atan2(Math.hypot(mML, mAP), Math.abs(mean(rec.ay))) * 180 / Math.PI;
+  return { fsReal, fs, rmsAP, rmsML, mv, jerk, fc, tilt, ap, ml };
+}
+
+const PARAMS = [
+  ["rmsAP", "RMS AP (m/s²)", 0.03, 0.20],
+  ["rmsML", "RMS ML (m/s²)", 0.02, 0.15],
+  ["mv", "Ortalama hız MV", 0.10, 0.80],
+  ["jerk", "JERK", 0.05, 2.00],
+];
+const pScore = (x, iyi, zayif) => Math.min(100, Math.max(0, 100 * (zayif - x) / (zayif - iyi)));
+
+/* ======================= DURUM ======================= */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+let limits = store.get("dt_limits", null) || Object.fromEntries(PARAMS.map(p => [p[0], [p[2], p[3]]]));
+const KOSUL = [
+  { ad: "Ayaklar bitişik", goz: "Gözler açık", ses: "Ayaklar bitişik, gözler açık" },
+  { ad: "Ayaklar bitişik", goz: "Gözler kapalı", ses: "Ayaklar bitişik, gözlerinizi kapatın" },
+  { ad: "Tandem duruş", goz: "Gözler açık", ses: "Tandem duruş. Bir ayağınızı diğerinin tam önüne koyun. Gözler açık" },
+  { ad: "Tek ayak", goz: "Gözler açık", ses: "Tek ayak üzerinde durun. Gözler açık" },
+];
+const SURE = 20, GERI = 3, DINLEN = 10, YERLES = 10;
+
+let live = { ax: 0, ay: 0, az: 0, n: 0, t0: 0 };
+let recording = null, plan = [], results = [], raw = [], cancelled = false, wake = null, actx = null;
+
+function show(id) {
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0, 0);
+}
+
+/* ======================= SENSÖR ======================= */
+function onMotion(e) {
+  const g = e.accelerationIncludingGravity, r = e.rotationRate || {};
+  if (!g || g.x === null) return;
+  const now = performance.now() / 1000;
+  live.ax = g.x; live.ay = g.y; live.az = g.z;
+  if (!live.t0) live.t0 = now;
+  live.n++;
+  if (recording) {
+    recording.t.push(now); recording.ax.push(g.x); recording.ay.push(g.y); recording.az.push(g.z);
+    recording.gx.push(r.alpha ?? 0); recording.gy.push(r.beta ?? 0); recording.gz.push(r.gamma ?? 0);
+  }
+}
+async function izin() {
+  const msg = $("izin-msg");
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    speak(" ");
+  } catch (e) {}
+  if (!window.DeviceMotionEvent) { msg.textContent = "Bu tarayıcı hareket sensörlerini desteklemiyor."; return; }
+  try {
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+      const r = await DeviceMotionEvent.requestPermission();
+      if (r !== "granted") { msg.textContent = "İzin verilmedi. Safari ayarlarından hareket erişimine izin verip sayfayı yenileyin."; return; }
+    }
+    window.addEventListener("devicemotion", onMotion);
+    show("s-hazir");
+    tiltLoop();
+  } catch (e) {
+    msg.textContent = "Sensöre erişilemedi. Sayfa https ile açılmalıdır. (" + e.message + ")";
+  }
+}
+function tiltLoop() {
+  if (!$("s-hazir").classList.contains("on")) return;
+  if (live.n > 5) {
+    const th = Math.atan2(Math.hypot(live.ax, live.az), Math.abs(live.ay)) * 180 / Math.PI;
+    $("tilt-v").textContent = th.toFixed(1).replace(".", ",") + "°";
+    $("tilt-s").innerHTML = th < 10 ? '<span class="ok">Telefon dik</span>' : '<span class="bad">Telefonu dikleştirin</span>';
+    const side = Math.atan2(live.ax, Math.abs(live.ay)) * 180 / Math.PI;
+    $("tilt-g").setAttribute("transform", `rotate(${(-side).toFixed(1)} 55 55)`);
+    const el = performance.now() / 1000 - live.t0;
+    if (el > 1) $("fs-v").textContent = "Sensör hızı: yaklaşık " + Math.round(live.n / el) + " örnek/s";
+  }
+  requestAnimationFrame(tiltLoop);
+}
+
+/* ======================= SES ======================= */
+function speak(t) {
+  try {
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "tr-TR"; u.rate = 1;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function beep(f = 880, d = 0.15) {
+  try {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.3, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.start(); o.stop(actx.currentTime + d);
+  } catch (e) {}
+}
+const wait = s => new Promise(r => setTimeout(r, s * 1000));
+
+/* ======================= TEST AKIŞI ======================= */
+async function countdown(sec, label) {
+  for (let s = sec; s > 0; s--) {
+    if (cancelled) return;
+    $("t-sayac").textContent = s; $("t-durum").textContent = label;
+    await wait(1);
+  }
+}
+async function runTest(mode) {
+  cancelled = false; results = []; raw = [];
+  try { wake = await navigator.wakeLock?.request("screen"); } catch (e) { wake = null; }
+  try { actx?.resume(); } catch (e) {}
+  plan = mode === "tam" ? KOSUL.flatMap((k, i) => [{ ...k, i, d: 1 }, { ...k, i, d: 2 }]) : [{ ...KOSUL[0], i: 0, d: 1 }];
+  show("s-test");
+  $("t-sira").textContent = ""; $("t-kosul").textContent = "Hazırlanın"; $("t-goz").textContent = "Telefonu kemere yerleştirin";
+  speak("Telefonu kemere yerleştirin ve hazırlanın.");
+  await countdown(YERLES, "Yerleşme süresi");
+  for (let p = 0; p < plan.length; p++) {
+    if (cancelled) break;
+    const k = plan[p];
+    $("t-sira").textContent = `Deneme ${p + 1} / ${plan.length}`;
+    $("t-kosul").textContent = k.ad; $("t-goz").textContent = k.goz;
+    speak(k.ses + (plan.length > 1 ? `. Deneme ${k.d}.` : ""));
+    await wait(3.5);
+    for (let s = GERI; s > 0; s--) { if (cancelled) break; $("t-sayac").textContent = s; $("t-durum").textContent = "Başlıyor"; beep(660); await wait(1); }
+    if (cancelled) break;
+    beep(990, 0.3);
+    recording = { t: [], ax: [], ay: [], az: [], gx: [], gy: [], gz: [] };
+    const t0 = performance.now();
+    $("t-durum").textContent = "Kayıt — kıpırdamadan durun";
+    while (!cancelled && (performance.now() - t0) / 1000 < SURE) {
+      const el = (performance.now() - t0) / 1000;
+      $("t-sayac").textContent = Math.ceil(SURE - el);
+      $("t-bar").style.width = (100 * (p + el / SURE) / plan.length) + "%";
+      await wait(0.2);
+    }
+    const rec = recording; recording = null;
+    if (cancelled) break;
+    beep(440, 0.4); speak("Bitti.");
+    raw.push({ k, rec });
+    results.push({ k, a: analyze(rec) });
+    if (p < plan.length - 1) await countdown(DINLEN, "Dinlenme — rahat durabilirsiniz");
+  }
+  try { await wake?.release(); } catch (e) {}
+  if (cancelled) { show("s-hazir"); tiltLoop(); return; }
+  speak("Test tamamlandı.");
+  showResult();
+}
+
+/* ======================= SONUÇ ======================= */
+const fmt = (v, d = 3) => Number.isFinite(v) ? v.toFixed(d).replace(".", ",") : "–";
+function condScores() {
+  const by = {};
+  for (const r of results) {
+    if (!r.a) continue;
+    (by[r.k.i] ||= []).push(r.a);
+  }
+  return Object.entries(by).map(([i, arr]) => {
+    const avg = {};
+    for (const p of ["rmsAP", "rmsML", "mv", "jerk", "fc", "fsReal", "tilt"]) avg[p] = mean(arr.map(a => a[p]));
+    const sc = mean(PARAMS.map(p => pScore(avg[p[0]], limits[p[0]][0], limits[p[0]][1])));
+    return { i: +i, avg, sc };
+  });
+}
+function showResult() {
+  const cs = condScores();
+  if (!cs.length) { alert("Yeterli veri alınamadı."); show("s-hazir"); return; }
+  const total = mean(cs.map(c => c.sc));
+  $("r-skor").textContent = Math.round(total);
+  const fsMin = Math.min(...cs.map(c => c.avg.fsReal));
+  const tiltMax = Math.max(...cs.map(c => c.avg.tilt));
+  const notes = [`Örnekleme: ≈${Math.round(fsMin)} Hz`];
+  if (fsMin < 14) notes.push("Uyarı: örnekleme frekansı 14 Hz'in altında, sonuç güvenilir değil.");
+  if (tiltMax > 15) notes.push(`Uyarı: telefon düşeyden ${Math.round(tiltMax)}° eğik; daha dik yerleştirin.`);
+  notes.push("Skor sınırları geçicidir; sonuç tanı amaçlı değildir.");
+  $("r-not").textContent = notes.join(" · ");
+  $("r-kos").innerHTML = cs.map(c => `<span>${KOSUL[c.i].ad}, ${KOSUL[c.i].goz.toLowerCase()}</span><b>${Math.round(c.sc)}</b><div class="b"><i style="width:${c.sc}%"></i></div>`).join("");
+  $("r-tab").innerHTML = "<tr><th>Koşul</th><th>RMS AP</th><th>RMS ML</th><th>MV</th><th>JERK</th><th>FC</th></tr>" +
+    cs.map(c => `<tr><td>${c.i + 1}</td><td>${fmt(c.avg.rmsAP)}</td><td>${fmt(c.avg.rmsML)}</td><td>${fmt(c.avg.mv)}</td><td>${fmt(c.avg.jerk)}</td><td>${fmt(c.avg.fc, 2)}</td></tr>`).join("");
+  show("s-sonuc");
+  const last = [...results].reverse().find(r => r.a);
+  draw(last.a);
+  const hist = store.get("dt_hist", []);
+  const d = new Date();
+  hist.unshift({ tarih: d.toLocaleString("tr-TR"), skor: Math.round(total), tur: plan.length > 1 ? "Tam test" : "Tek deneme", kos: cs.map(c => [c.i, Math.round(c.sc)]) });
+  store.set("dt_hist", hist.slice(0, 50));
+}
+function draw(a) {
+  const c = $("r-graf"), w = c.clientWidth, h = c.clientHeight, dpr = window.devicePixelRatio || 1;
+  c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  const m = Math.max(...a.ap.map(Math.abs), ...a.ml.map(Math.abs), 1e-3);
+  g.strokeStyle = "rgba(128,128,128,.4)"; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  for (const [arr, col] of [[a.ap, "#1c5fae"], [a.ml, "#ff6f59"]]) {
+    g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath();
+    arr.forEach((v, i) => { const x = i / (arr.length - 1) * w, y = h / 2 - v / m * (h / 2 - 6); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke();
+  }
+  g.fillStyle = "gray"; g.font = "12px system-ui"; g.fillText("±" + fmt(m, 3) + " m/s²", 4, 14);
+}
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+}
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`; };
+function csvRaw() {
+  const L = ["deneme,kosul,goz,t_s,ax,ay,az,rot_alpha,rot_beta,rot_gamma"];
+  raw.forEach((r, j) => {
+    const t0 = r.rec.t[0];
+    r.rec.t.forEach((t, i) => L.push([j + 1, `"${r.k.ad}"`, `"${r.k.goz}"`, (t - t0).toFixed(4), r.rec.ax[i], r.rec.ay[i], r.rec.az[i], r.rec.gx[i], r.rec.gy[i], r.rec.gz[i]].join(",")));
+  });
+  download(`denge_ham_${stamp()}.csv`, L.join("\n"));
+}
+function csvOzet() {
+  const L = ["deneme,kosul,goz,fs_Hz,egim_derece,rmsAP,rmsML,MV,JERK,FC_Hz"];
+  results.forEach((r, j) => { const a = r.a || {}; L.push([j + 1, `"${r.k.ad}"`, `"${r.k.goz}"`, a.fsReal?.toFixed(1), a.tilt?.toFixed(2), a.rmsAP, a.rmsML, a.mv, a.jerk, a.fc].join(",")); });
+  download(`denge_parametre_${stamp()}.csv`, L.join("\n"));
+}
+
+/* ======================= GEÇMİŞ / AYARLAR ======================= */
+function showHist() {
+  const h = store.get("dt_hist", []);
+  $("g-list").innerHTML = h.length ? "<table><tr><th>Tarih</th><th>Tür</th><th>Skor</th></tr>" + h.map(x => `<tr><td>${String(x.tarih).replace(/[<>&]/g, "")}</td><td>${x.tur}</td><td><b>${+x.skor}</b></td></tr>`).join("") + "</table>" : "Kayıt yok.";
+  show("s-gecmis");
+}
+function showLim() {
+  $("lim").innerHTML = '<b>Parametre</b><b>İyi</b><b>Zayıf</b>' + PARAMS.map(p => `<span>${p[1]}</span><input id="l-${p[0]}-0" type="number" step="any" inputmode="decimal" value="${limits[p[0]][0]}"><input id="l-${p[0]}-1" type="number" step="any" inputmode="decimal" value="${limits[p[0]][1]}">`).join("");
+  show("s-ayar");
+}
+$("b-izin").onclick = izin;
+$("b-tam").onclick = () => runTest("tam");
+$("b-tek").onclick = () => runTest("tek");
+$("b-iptal").onclick = () => { cancelled = true; recording = null; speechSynthesis?.cancel(); };
+$("b-yeni").onclick = () => { show("s-hazir"); tiltLoop(); };
+$("b-csv").onclick = csvRaw;
+$("b-ozet").onclick = csvOzet;
+$("b-gecmis1").onclick = showHist;
+$("b-ayar1").onclick = showLim;
+$("b-geri1").onclick = $("b-geri2").onclick = () => show("s-giris");
+$("b-kaydet").onclick = () => {
+  for (const p of PARAMS) {
+    const a = parseFloat($(`l-${p[0]}-0`).value), b = parseFloat($(`l-${p[0]}-1`).value);
+    if (Number.isFinite(a) && Number.isFinite(b) && b > a) limits[p[0]] = [a, b];
+  }
+  store.set("dt_limits", limits); show("s-giris");
+};
+$("b-varsay").onclick = () => { limits = Object.fromEntries(PARAMS.map(p => [p[0], [p[2], p[3]]])); store.set("dt_limits", limits); showLim(); };
+document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && wake?.released === false) return; if (document.visibilityState === "visible" && $("s-test").classList.contains("on")) { try { wake = await navigator.wakeLock?.request("screen"); } catch (e) {} } });
+
+// test için dışa açılır (Node ile doğrulama)
+if (typeof module !== "undefined") module.exports = { analyze, filtfilt, butterLP4 };
+window.__denge = { analyze, filtfilt };
+}
+</script>
+</body>
+</html>
