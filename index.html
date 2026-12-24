@@ -70,7 +70,7 @@ ol,ul{padding-left:22px;margin:6px 0}
   <div class="card">
     <h2>Telefonu yerleştirin</h2>
     <ol>
-      <li>Telefonu koşu kemerinin bölmesine <b>dik</b> yerleştirin.</li>
+      <li>Telefonu koşu kemerinin bölmesine <b>dik</b> veya <b>yatay</b> yerleştirin; ekran dışa baksın. Uygulama yönü kendisi algılar.</li>
       <li>Bölmeyi <b>sırtınızın ortasına</b>, pantolon kemeri hizasına (leğen kemiğinin üst kenarı) getirin.</li>
       <li>Kemeri telefon kaymayacak kadar sıkı bağlayın.</li>
     </ol>
@@ -262,13 +262,18 @@ function fftPow(x) {
 }
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 
-// rec: {t:[s], ax:[], ay:[], az:[]}  — x: orta–yan (ML), z: ön–arka (AP)
+// rec: {t:[s], ax:[], ay:[], az:[]}  — z: ön–arka (AP).
+// Telefon dik ise y düşey, x orta–yan (ML); yatay ise x düşey, y orta–yan (ML).
+// Yerçekimi hangi eksendeyse o eksen düşey kabul edilir.
+const yatayMi = (gx, gy) => Math.abs(gx) > Math.abs(gy);
 function analyze(rec) {
   const t = rec.t, n = t.length;
   if (n < 20) return null;
   const fsReal = (n - 1) / (t[n - 1] - t[0]);
   const fs = Math.round(fsReal);
-  let ml = resample(t, rec.ax, fs), ap = resample(t, rec.az, fs);
+  const yatay = yatayMi(mean(rec.ax), mean(rec.ay));
+  const mlHam = yatay ? rec.ay : rec.ax, dHam = yatay ? rec.ax : rec.ay;
+  let ml = resample(t, mlHam, fs), ap = resample(t, rec.az, fs);
   // ilk ve son 1 s
   const cut = fs;
   ml = ml.slice(cut, ml.length - cut); ap = ap.slice(cut, ap.length - cut);
@@ -292,8 +297,8 @@ function analyze(rec) {
   for (let k = 0; k < P.length; k++) { const f = k * fs / NF; s1 += f * f * P[k]; s0 += P[k]; }
   const fc = Math.sqrt(s1 / s0);
   // eğim: ortalama yerçekimi bileşenlerinden
-  const tilt = Math.atan2(Math.hypot(mML, mAP), Math.abs(mean(rec.ay))) * 180 / Math.PI;
-  return { fsReal, fs, rmsAP, rmsML, mv, jerk, fc, tilt, ap, ml };
+  const tilt = Math.atan2(Math.hypot(mML, mAP), Math.abs(mean(dHam))) * 180 / Math.PI;
+  return { fsReal, fs, rmsAP, rmsML, mv, jerk, fc, tilt, yatay, ap, ml };
 }
 
 const PARAMS = [
@@ -362,10 +367,13 @@ async function izin() {
 function tiltLoop() {
   if (!$("s-hazir").classList.contains("on")) return;
   if (live.n > 5) {
-    const th = Math.atan2(Math.hypot(live.ax, live.az), Math.abs(live.ay)) * 180 / Math.PI;
+    const yatay = yatayMi(live.ax, live.ay);
+    const d = yatay ? live.ax : live.ay, m = yatay ? live.ay : live.ax;
+    const th = Math.atan2(Math.hypot(m, live.az), Math.abs(d)) * 180 / Math.PI;
     $("tilt-v").textContent = th.toFixed(1).replace(".", ",") + "°";
-    $("tilt-s").innerHTML = th < 10 ? '<span class="ok">Telefon dik</span>' : '<span class="bad">Telefonu dikleştirin</span>';
-    const side = Math.atan2(live.ax, Math.abs(live.ay)) * 180 / Math.PI;
+    const kon = yatay ? "yatay" : "dik";
+    $("tilt-s").innerHTML = th < 10 ? `<span class="ok">Telefon düzgün (${kon})</span>` : '<span class="bad">Telefonu düzeltin</span>';
+    const side = (yatay ? 90 * Math.sign(live.ax || 1) : 0) + Math.atan2(live.ax, Math.abs(live.ay)) * 180 / Math.PI * (yatay ? 0 : 1);
     $("tilt-g").setAttribute("transform", `rotate(${(-side).toFixed(1)} 55 55)`);
     const el = performance.now() / 1000 - live.t0;
     if (el > 1) $("fs-v").textContent = "Sensör hızı: yaklaşık " + Math.round(live.n / el) + " örnek/s";
@@ -464,7 +472,7 @@ function showResult() {
   const tiltMax = Math.max(...cs.map(c => c.avg.tilt));
   const notes = [`Örnekleme: ≈${Math.round(fsMin)} Hz`];
   if (fsMin < 14) notes.push("Uyarı: örnekleme frekansı 14 Hz'in altında, sonuç güvenilir değil.");
-  if (tiltMax > 15) notes.push(`Uyarı: telefon düşeyden ${Math.round(tiltMax)}° eğik; daha dik yerleştirin.`);
+  if (tiltMax > 15) notes.push(`Uyarı: telefon düşeyden ${Math.round(tiltMax)}° eğik; düzgün yerleştirin.`);
   notes.push("Skor sınırları geçicidir; sonuç tanı amaçlı değildir.");
   $("r-not").textContent = notes.join(" · ");
   $("r-kos").innerHTML = cs.map(c => `<span>${KOSUL[c.i].ad}, ${KOSUL[c.i].goz.toLowerCase()}</span><b>${Math.round(c.sc)}</b><div class="b"><i style="width:${c.sc}%"></i></div>`).join("");
