@@ -372,7 +372,7 @@ function tiltLoop() {
     const th = Math.atan2(Math.hypot(m, live.az), Math.abs(d)) * 180 / Math.PI;
     $("tilt-v").textContent = th.toFixed(1).replace(".", ",") + "°";
     const kon = yatay ? "yatay" : "dik";
-    $("tilt-s").innerHTML = th < 10 ? `<span class="ok">Telefon düzgün (${kon})</span>` : '<span class="bad">Telefonu düzeltin</span>';
+    $("tilt-s").innerHTML = th < 25 ? `<span class="ok">Telefon düzgün (${kon})</span>` : '<span class="bad">Telefonu düzeltin</span>';
     const side = (yatay ? 90 * Math.sign(live.ax || 1) : 0) + Math.atan2(live.ax, Math.abs(live.ay)) * 180 / Math.PI * (yatay ? 0 : 1);
     $("tilt-g").setAttribute("transform", `rotate(${(-side).toFixed(1)} 55 55)`);
     const el = performance.now() / 1000 - live.t0;
@@ -472,7 +472,7 @@ function showResult() {
   const tiltMax = Math.max(...cs.map(c => c.avg.tilt));
   const notes = [`Örnekleme: ≈${Math.round(fsMin)} Hz`];
   if (fsMin < 14) notes.push("Uyarı: örnekleme frekansı 14 Hz'in altında, sonuç güvenilir değil.");
-  if (tiltMax > 15) notes.push(`Uyarı: telefon düşeyden ${Math.round(tiltMax)}° eğik; düzgün yerleştirin.`);
+  if (tiltMax > 25) notes.push(`Uyarı: telefon düşeyden ${Math.round(tiltMax)}° eğik; düzgün yerleştirin.`);
   notes.push("Skor sınırları geçicidir; sonuç tanı amaçlı değildir.");
   $("r-not").textContent = notes.join(" · ");
   $("r-kos").innerHTML = cs.map(c => `<span>${KOSUL[c.i].ad}, ${KOSUL[c.i].goz.toLowerCase()}</span><b>${Math.round(c.sc)}</b><div class="b"><i style="width:${c.sc}%"></i></div>`).join("");
